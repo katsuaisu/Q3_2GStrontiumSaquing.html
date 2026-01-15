@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Club Registration Form</title>
+    <style>
+        @font-face {
+            font-family: 'Daydream';
+            src: url('Daydream.otf');
+        }
+
+        @font-face {
+            font-family: 'PerfectDOS';
+            src: url('Perfect DOS VGA 437.ttf');
+        }
+
+        :root {
+            --blue: #2C3F70;
+            --red: #A5231C;
+            --cream: #C8D4E5;
+            --vio: #8089D2;
+            --white: #E8EBED;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        body {
+            background: url('HEISEI BG.png') no-repeat center center fixed;
+            background-size: cover;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: 'PerfectDOS', monospace;
+            color: var(--blue);
+        }
+
+        #win {
+            width: 950px;
+            background: rgba(232, 235, 237, 0.4);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 4px solid var(--blue);
+            border-radius: 40px;
+            padding: 50px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        h1 {
+            font-family: 'Daydream';
+            font-size: 3rem;
+            text-align: center;
+            margin: 0 0 10px 0;
+            text-shadow: 4px 4px 0 var(--vio);
+            animation: float 4s ease-in-out infinite;
+        }
+
+        .sub {
+            font-size: 1.1rem;
+            text-align: center;
+            display: block;
+            margin-bottom: 40px;
+            color: var(--red);
+            letter-spacing: 2px;
+        }
+
+        form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 15px;
+            margin-top: 8px;
+            border: 3px solid var(--blue);
+            border-radius: 15px;
+            background: rgba(255, 255, 255, 0.8);
+            font-family: 'PerfectDOS';
+            font-size: 1.3rem;
+            box-sizing: border-box;
+            outline: none;
+            transition: 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            background: #fff;
+            border-color: var(--vio);
+            transform: scale(1.03);
+            box-shadow: 10px 10px 0 rgba(128, 137, 210, 0.3);
+        }
+
+        .wide {
+            grid-column: span 2;
+        }
+
+        .box {
+            background: rgba(200, 212, 229, 0.6);
+            padding: 15px;
+            border-radius: 20px;
+            border: 2px solid var(--blue);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            font-size: 1.2rem;
+        }
+
+        .opt {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        input[type="radio"] {
+            width: 25px;
+            height: 25px;
+            margin-right: 12px;
+        }
+
+        .btns {
+            grid-column: span 2;
+            display: flex;
+            gap: 25px;
+            margin-top: 20px;
+        }
+
+        input[type="submit"],
+        input[type="reset"] {
+            flex: 1;
+            font-family: 'Daydream';
+            padding: 20px;
+            border: 4px solid var(--blue);
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: 0.2s;
+        }
+
+        .go {
+            background: var(--vio);
+            color: white;
+            box-shadow: 0 8px 0 var(--blue);
+        }
+
+        .no {
+            background: var(--red);
+            color: white;
+            box-shadow: 0 8px 0 #5e1410;
+        }
+
+        .go:hover,
+        .no:hover {
+            transform: translateY(-5px);
+        }
+
+        .go:active,
+        .no:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 var(--blue);
+        }
+
+        .fail {
+            background: rgba(165, 35, 28, 0.2) !important;
+            border: 3px dashed var(--red) !important;
+        }
+
+        textarea {
+            resize: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="win">
+        <h1>Club Registration Form</h1>
+        <span class="sub">I did this in the ER :3</span>
+
+        <form method="post" action="submit" onsubmit="return ask()" onreset="return bye()">
+
+            <label>Student ID
+                <input type="number" name="id" required onblur="chk(this)">
+            </label>
+
+            <label>Full Name
+                <input type="text" name="nm" required onblur="chk(this)">
+            </label>
+
+            <label>Birthday
+                <input type="date" name="bd" required onblur="chk(this)">
+            </label>
+
+            <label>Email Address
+                <input type="email" name="em" required onblur="chk(this)">
+            </label>
+
+            <label>Mobile Number
+                <input type="text" name="ph" required onblur="chk(this)">
+            </label>
+
+            <label>Grade Level
+                <select name="gr" required onblur="chk(this)">
+                    <option value="" disabled selected>Choose...</option>
+                    <optgroup label="FYP">
+                        <option value="7">Grade 7</option>
+                        <option value="8">Grade 8</option>
+                    </optgroup>
+                    <optgroup label="AYP">
+                        <option value="9">Grade 9</option>
+                        <option value="10">Grade 10</option>
+                    </optgroup>
+                    <optgroup label="SYP">
+                        <option value="11">Grade 11</option>
+                        <option value="12">Grade 12</option>
+                    </optgroup>
+                </select>
+            </label>
+
+            <div class="wide box">
+                <span>Status:</span>
+                <label class="opt"><input type="radio" name="st" value="in" required>Intern</label>
+                <label class="opt"><input type="radio" name="st" value="ex">Extern</label>
+            </div>
+
+            <label class="wide">Preferred Club
+                <select name="cl" required onblur="chk(this)">
+                    <option value="" disabled selected>Pick your club</option>
+                    <option value="lit">Ellipsis - Literature Club</option>
+                    <option value="soc">Labuyo - Football Club</option>
+                    <option value="tkd">Sigasig - Taekwondo Club</option>
+                    <option value="eng">Sightlines - English Theatre Club</option>
+                    <option value="fil">Kamalayan - Filipino Theatre Club</option>
+                </select>
+            </label>
+
+            <label class="wide">Why do you want to join?
+                <textarea name="rs" required onblur="chk(this)" rows="3"></textarea>
+            </label>
+
+            <div class="btns">
+                <input type="submit" value="JOIN!" class="go">
+                <input type="reset" value="CLEAR" class="no">
+            </div>
+
+        </form>
+    </div>
+
+    <script>
+        function ask() {
+            return confirm("Submit application?");
+        }
+
+        function bye() {
+            if (confirm("Wipe everything?")) {
+                document.querySelectorAll('.fail').forEach(i => i.classList.remove('fail'));
+                return true;
+            }
+            return false;
+        }
+
+        function chk(e) {
+            if (e.value == "") {
+                e.classList.add('fail');
+            } else {
+                e.classList.remove('fail');
+            }
+        }
+    </script>
+
+</body>
+
+</html>
