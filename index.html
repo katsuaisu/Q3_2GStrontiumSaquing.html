@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Club Registration Form</title>
     <style>
+        
         @font-face {
             font-family: 'Daydream';
             src: url('Daydream.otf');
@@ -116,7 +117,7 @@
             font-size: 1.3rem;
             box-sizing: border-box;
             outline: none;
-            transition: 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transition: 0.3s;
         }
 
         input:focus,
@@ -163,7 +164,8 @@
         }
 
         input[type="submit"],
-        input[type="reset"] {
+        input[type="reset"],
+        .view-btn {
             flex: 1;
             font-family: 'Daydream';
             padding: 20px;
@@ -172,6 +174,9 @@
             cursor: pointer;
             font-size: 1.2rem;
             transition: 0.2s;
+            text-align: center;
+            text-decoration: none;
+            color: black;
         }
 
         .go {
@@ -186,13 +191,24 @@
             box-shadow: 0 8px 0 #5e1410;
         }
 
+        .view-btn {
+            background: var(--cream);
+            color: var(--blue);
+            box-shadow: 0 8px 0 var(--blue);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
         .go:hover,
-        .no:hover {
+        .no:hover,
+        .view-btn:hover {
             transform: translateY(-5px);
         }
 
         .go:active,
-        .no:active {
+        .no:active,
+        .view-btn:active {
             transform: translateY(4px);
             box-shadow: 0 2px 0 var(--blue);
         }
@@ -214,30 +230,30 @@
         <h1>Club Registration Form</h1>
         <span class="sub">I did this in the ER :3</span>
 
-        <form method="post" action="submit" onsubmit="return ask()" onreset="return bye()">
+        <form id="myform" onsubmit="saveData(event)" onreset="return bye()">
 
             <label>Student ID
-                <input type="number" name="id" required onblur="chk(this)">
+                <input type="number" id="sid" required onblur="chk(this)">
             </label>
 
             <label>Full Name
-                <input type="text" name="nm" required onblur="chk(this)">
+                <input type="text" id="fn" required onblur="chk(this)">
             </label>
 
             <label>Birthday
-                <input type="date" name="bd" required onblur="chk(this)">
+                <input type="date" id="bd" required onblur="chk(this)">
             </label>
 
             <label>Email Address
-                <input type="email" name="em" required onblur="chk(this)">
+                <input type="email" id="em" required onblur="chk(this)">
             </label>
 
             <label>Mobile Number
-                <input type="text" name="ph" required onblur="chk(this)">
+                <input type="text" id="ph" required onblur="chk(this)">
             </label>
 
             <label>Grade Level
-                <select name="gr" required onblur="chk(this)">
+                <select id="gr" required onblur="chk(this)">
                     <option value="" disabled selected>Choose...</option>
                     <optgroup label="FYP">
                         <option value="7">Grade 7</option>
@@ -256,23 +272,23 @@
 
             <div class="wide box">
                 <span>Status:</span>
-                <label class="opt"><input type="radio" name="st" value="in" required>Intern</label>
-                <label class="opt"><input type="radio" name="st" value="ex">Extern</label>
+                <label class="opt"><input type="radio" name="st" value="Intern" required>Intern</label>
+                <label class="opt"><input type="radio" name="st" value="Extern">Extern</label>
             </div>
 
             <label class="wide">Preferred Club
-                <select name="cl" required onblur="chk(this)">
+                <select id="cl" required onblur="chk(this)">
                     <option value="" disabled selected>Pick your club</option>
-                    <option value="lit">Ellipsis - Literature Club</option>
-                    <option value="soc">Labuyo - Football Club</option>
-                    <option value="tkd">Sigasig - Taekwondo Club</option>
-                    <option value="eng">Sightlines - English Theatre Club</option>
-                    <option value="fil">Kamalayan - Filipino Theatre Club</option>
+                    <option value="Ellipsis - Literature Club">Ellipsis - Literature Club</option>
+                    <option value="Labuyo - Football Club">Labuyo - Football Club</option>
+                    <option value="Sigasig - Taekwondo Club">Sigasig - Taekwondo Club</option>
+                    <option value="Sightlines - English Theatre Club">Sightlines - English Theatre Club</option>
+                    <option value="Kamalayan - Filipino Theatre Club">Kamalayan - Filipino Theatre Club</option>
                 </select>
             </label>
 
             <label class="wide">Why do you want to join?
-                <textarea name="rs" required onblur="chk(this)" rows="3"></textarea>
+                <textarea id="rs" required onblur="chk(this)" rows="3"></textarea>
             </label>
 
             <div class="btns">
@@ -280,12 +296,63 @@
                 <input type="reset" value="CLEAR" class="no">
             </div>
 
+            <div class="wide">
+                <a href="viewSignUps.html" class="view-btn">View Signups</a>
+            </div>
+
         </form>
     </div>
 
     <script>
-        function ask() {
-            return confirm("Submit application?");
+        function saveData(e) {
+            // 1. Stop the page from refreshing 
+            e.preventDefault();
+
+            // 2. Ask user
+            if (confirm("Submit application?") == false) {
+                return; // Stop if they say Cancel
+            }
+
+            // 3. Create variable to hold current signups
+            var allSignups = [];
+
+            // 4. Check if we already have data in the (localStorage)
+            var savedData = localStorage.getItem("club_data");
+
+            if (savedData != null) {
+                // If data exists, turn it back into a list
+                allSignups = JSON.parse(savedData);
+            }
+
+            // 5. Get values from the form inputs
+            var s_id = document.getElementById("sid").value;
+            var s_name = document.getElementById("fn").value;
+            var s_club = document.getElementById("cl").value;
+
+            // Get the radio button value 
+            var s_status = "";
+            var radios = document.getElementsByName("st");
+            if (radios[0].checked) { s_status = "Intern"; }
+            else { s_status = "Extern"; }
+
+            // 6. Create one student object
+            var newStudent = {
+                studentId: s_id,
+                name: s_name,
+                club: s_club,
+                status: s_status
+            };
+
+            // 7. Add new student to the list
+            allSignups.push(newStudent);
+
+            // 8. Save the whole list back to localStorage
+            // We must turn it into a string first
+            localStorage.setItem("club_data", JSON.stringify(allSignups));
+
+            // 9. Tell user it worked and clear form
+            alert("Saved successfully!");
+            document.getElementById("myform").reset();
         }
 
         function bye() {

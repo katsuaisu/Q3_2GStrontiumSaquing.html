@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View Signups</title>
+    <style>
+       
+        @font-face { font-family: 'Daydream'; src: url('Daydream.otf'); }
+        @font-face { font-family: 'PerfectDOS'; src: url('Perfect DOS VGA 437.ttf'); }
+        :root { --blue: #2C3F70; --red: #A5231C; --cream: #C8D4E5; --vio: #8089D2; }
+
+        body {
+            background: url('HEISEI BG.png') no-repeat center center fixed;
+            background-size: cover;
+            font-family: 'PerfectDOS', monospace;
+            color: var(--blue);
+            display: flex;
+            justify-content: center;
+            padding: 50px;
+        }
+
+        #container {
+            width: 900px;
+            background: rgba(232, 235, 237, 0.9);
+            border: 4px solid var(--blue);
+            border-radius: 40px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            font-family: 'Daydream';
+            text-align: center;
+            text-shadow: 3px 3px 0 var(--vio);
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 20px;
+            background: rgba(255,255,255,0.5);
+            border-radius: 15px;
+            border: 2px solid var(--blue);
+        }
+
+        select {
+            padding: 10px;
+            font-family: 'PerfectDOS';
+            font-size: 1.1rem;
+            border: 2px solid var(--blue);
+            border-radius: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+            background: white;
+        }
+
+        th, td {
+            border: 2px solid var(--blue);
+            padding: 10px;
+            text-align: left;
+        }
+
+        th {
+            background: var(--cream);
+            font-family: 'Daydream';
+            font-size: 0.9rem;
+        }
+
+        .total-box {
+            text-align: right;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--red);
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            text-decoration: none;
+            background: var(--blue);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-family: 'Daydream';
+        }
+        
+        .back-link:hover { transform: translateY(-3px); }
+
+        .msg {
+            text-align: center;
+            font-size: 1.5rem;
+            padding: 20px;
+            border: 2px dashed var(--red);
+            background: rgba(255, 200, 200, 0.3);
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="container">
+        <h1>Registered Students</h1>
+
+        <div class="controls">
+            <a href="index.html" class="back-link">Go Back</a>
+            
+            <div>
+                <label>Filter by Club: </label>
+                <select id="clubFilter" onchange="filterList()">
+                    <option value="All">All Clubs</option>
+                    <option value="Ellipsis - Literature Club">Ellipsis - Literature Club</option>
+                    <option value="Labuyo - Football Club">Labuyo - Football Club</option>
+                    <option value="Sigasig - Taekwondo Club">Sigasig - Taekwondo Club</option>
+                    <option value="Sightlines - English Theatre Club">Sightlines - English Theatre Club</option>
+                    <option value="Kamalayan - Filipino Theatre Club">Kamalayan - Filipino Theatre Club</option>
+                </select>
+            </div>
+        </div>
+
+        <table id="signupTable">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Status</th>
+                    <th>Club</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody">
+                </tbody>
+        </table>
+
+        <div id="messageBox" style="display:none;" class="msg"></div>
+
+        <div class="total-box">
+            Total Sign-ups: <span id="countDisplay">0</span>
+        </div>
+
+    </div>
+
+    <script>
+        // 1. Get the data from localStorage immediately when page opens
+        var rawData = localStorage.getItem("club_data");
+        var students = [];
+
+        // Check if there is data
+        if (rawData != null) {
+            students = JSON.parse(rawData);
+        }
+
+        // Run this function right away to show "All"
+        filterList();
+
+        function filterList() {
+            var filterValue = document.getElementById("clubFilter").value;
+            var tableBody = document.getElementById("tableBody");
+            var messageBox = document.getElementById("messageBox");
+            var table = document.getElementById("signupTable");
+            
+            // Clear current table rows
+            tableBody.innerHTML = "";
+            
+            var counter = 0;
+            var foundAny = false;
+
+            // 2. Check if localStorage was completely empty
+            if (students.length == 0) {
+                table.style.display = "none";
+                messageBox.style.display = "block";
+                messageBox.innerText = "No data found in localStorage yet!";
+                document.getElementById("countDisplay").innerText = 0;
+                return; // Stop here
+            } else {
+                table.style.display = "table";
+                messageBox.style.display = "none";
+            }
+
+            // 3. Loop through all students to find matches
+            for (var i = 0; i < students.length; i++) {
+                var s = students[i];
+
+                // Check if we want "All" OR if the student's club matches the selection
+                if (filterValue == "All" || s.club == filterValue) {
+                    
+                    // Create a new row
+                    var row = "<tr>" +
+                        "<td>" + s.studentId + "</td>" +
+                        "<td>" + s.name + "</td>" +
+                        "<td>" + s.status + "</td>" +
+                        "<td>" + s.club + "</td>" +
+                        "</tr>";
+                    
+                    // Add row to table
+                    tableBody.innerHTML += row;
+                    
+                    // Add 1 to counter
+                    counter++;
+                    foundAny = true;
+                }
+            }
+
+            // 4. Update the total count number
+            document.getElementById("countDisplay").innerText = counter;
+
+            // 5. If we selected a club but found 0 people
+            if (foundAny == false) {
+                table.style.display = "none";
+                messageBox.style.display = "block";
+                messageBox.innerText = "No sign-ups for " + filterValue;
+            }
+        }
+    </script>
+
+</body>
+</html>
